@@ -1,0 +1,127 @@
+@model ContactViewModel
+
+@{
+    ViewData["Title"] = "Contact";
+    ViewData["PageClass"] = "contact-page";
+
+    var contactMethods = new[]
+    {
+        new { Label = "Email support", Value = "support@betblaze.example", Detail = "For account, odds, and general website questions.", Url = "mailto:support@betblaze.example" },
+        new { Label = "Call the desk", Value = "+27 10 555 0147", Detail = "Available Monday to Friday, 08:00-18:00 SAST.", Url = "tel:+27105550147" },
+        new { Label = "Owner enquiries", Value = "owners@betblaze.example", Detail = "For partnership, platform, and business requests.", Url = "mailto:owners@betblaze.example" }
+    };
+
+    var socialLinks = new[]
+    {
+        new { Name = "Facebook", Url = "https://www.facebook.com/" },
+        new { Name = "Instagram", Url = "https://www.instagram.com/" },
+        new { Name = "X", Url = "https://x.com/" },
+        new { Name = "LinkedIn", Url = "https://www.linkedin.com/" }
+    };
+}
+
+<section class="contact-hero" aria-labelledby="contact-title">
+    <div class="contact-copy">
+        <span class="eyebrow">Contact BetBlaze</span>
+        <h1 id="contact-title">Need help, have feedback, or want to reach the site owners?</h1>
+        <p>
+            Use the contact points below to reach the BetBlaze team. Send a message through the form,
+            email support, call the help desk, or connect through our social channels.
+        </p>
+    </div>
+
+    <aside class="contact-response-card" aria-label="Response information">
+        <span>Response target</span>
+        <strong>1 business day</strong>
+        <p>Messages submitted through the web form show a confirmation once received.</p>
+    </aside>
+</section>
+
+<section class="contact-layout" aria-label="BetBlaze contact options">
+    <div class="contact-details">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">Direct Contact</span>
+                <h2>Choose the route that fits your request.</h2>
+            </div>
+        </div>
+
+        <div class="contact-methods">
+            @foreach (var method in contactMethods)
+            {
+                <a class="contact-method" href="@method.Url">
+                    <span>@method.Label</span>
+                    <strong>@method.Value</strong>
+                    <small>@method.Detail</small>
+                </a>
+            }
+        </div>
+
+        <div class="social-panel">
+            <h2>Social channels</h2>
+            <p>Follow BetBlaze updates or send a message through one of these platforms.</p>
+            <div class="social-links">
+                @foreach (var social in socialLinks)
+                {
+                    <a href="@social.Url" target="_blank" rel="noopener noreferrer">@social.Name</a>
+                }
+            </div>
+        </div>
+    </div>
+
+    <form class="contact-form" asp-action="Contact" method="post" novalidate>
+        @Html.AntiForgeryToken()
+
+        <div>
+            <span class="eyebrow">Web Form</span>
+            <h2>Send us a message</h2>
+            <p>Use this form for support questions, feedback, owner enquiries, or website issues.</p>
+        </div>
+
+        @if (TempData["ContactMessage"] is string message)
+        {
+            <div class="form-success" role="status">@message</div>
+        }
+
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+        <div class="form-grid">
+            <label>
+                <span>Name</span>
+                <input asp-for="Name" autocomplete="name" placeholder="Your name" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </label>
+
+            <label>
+                <span>Email</span>
+                <input asp-for="Email" autocomplete="email" placeholder="you@example.com" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </label>
+        </div>
+
+        <label>
+            <span>Topic</span>
+            <select asp-for="Topic">
+                <option value="">Choose a topic</option>
+                <option>Account support</option>
+                <option>Bet slip or odds question</option>
+                <option>Responsible play</option>
+                <option>Owner or partnership enquiry</option>
+                <option>Website feedback</option>
+            </select>
+            <span asp-validation-for="Topic" class="field-error"></span>
+        </label>
+
+        <label>
+            <span>Message</span>
+            <textarea asp-for="Message" rows="6" placeholder="Tell us how we can help"></textarea>
+            <span asp-validation-for="Message" class="field-error"></span>
+        </label>
+
+        <button class="primary-cta" type="submit">Send message</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

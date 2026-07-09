@@ -1,0 +1,82 @@
+@model BetManagementSystem.ViewModels.Users.UserCreateViewModel
+@{
+    ViewData["Title"] = "Create User";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">Admin</span>
+            <h1>Create user</h1>
+            <p>Create a new BetBlaze member profile with login access and the correct role.</p>
+        </div>
+        <a class="ghost-cta" asp-action="Index">Back to users</a>
+    </div>
+
+    <form method="post" class="management-form">
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+        <div class="form-grid">
+            <label>
+                <span>@Html.DisplayNameFor(m => m.FirstName)</span>
+                <input asp-for="FirstName" />
+                <span asp-validation-for="FirstName" class="field-error"></span>
+            </label>
+            <label>
+                <span>@Html.DisplayNameFor(m => m.Surname)</span>
+                <input asp-for="Surname" />
+                <span asp-validation-for="Surname" class="field-error"></span>
+            </label>
+        </div>
+
+        <div class="form-grid">
+            <label>
+                <span>@Html.DisplayNameFor(m => m.IdNumber)</span>
+                <input asp-for="IdNumber" />
+                <span asp-validation-for="IdNumber" class="field-error"></span>
+            </label>
+            <label>
+                <span>@Html.DisplayNameFor(m => m.Email)</span>
+                <input asp-for="Email" />
+                <span asp-validation-for="Email" class="field-error"></span>
+            </label>
+        </div>
+
+        <div class="form-grid">
+            <label>
+                <span>@Html.DisplayNameFor(m => m.Password)</span>
+                <input asp-for="Password" />
+                <span asp-validation-for="Password" class="field-error"></span>
+            </label>
+            <label class="auth-checkbox checkbox-card">
+                <input asp-for="IsAdmin" />
+                <span>Create this profile as an admin</span>
+            </label>
+        </div>
+
+        <div class="management-card" style="margin-top: 1.5rem;">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Optional</span>
+                    <h2>Initial deposit</h2>
+                </div>
+            </div>
+            <p style="margin-bottom: 1rem; color: var(--text-muted, #888);">
+                Optionally create a betting account for this user and seed it with an opening balance. Leave blank to skip.
+            </p>
+            <div class="form-grid">
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.InitialDepositAmount)</span>
+                    <input asp-for="InitialDepositAmount" type="number" step="0.01" min="0.01" placeholder="e.g. 500.00" />
+                    <span asp-validation-for="InitialDepositAmount" class="field-error"></span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="primary-cta">Save user</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

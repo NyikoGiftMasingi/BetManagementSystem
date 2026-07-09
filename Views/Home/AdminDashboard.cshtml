@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<section class="dashboard-shell admin-shell">
+    <div class="dashboard-hero">
+        <span class="section-kicker">Admin dashboard</span>
+        <h1>Manage BetBlaze from one control room.</h1>
+        <p>Admins land here after sign-in so they can monitor platform activity, move to user access, and keep operations tidy.</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="dashboard-card">
+            <span class="dashboard-label">Users</span>
+            <strong>Protected access</strong>
+            <p>Only admins can open the `Users` section from the main navigation.</p>
+            <a class="dashboard-link" asp-controller="Home" asp-action="Users">Open Users</a>
+        </article>
+
+        <article class="dashboard-card">
+            <span class="dashboard-label">Homepage</span>
+            <strong>Role-aware navigation</strong>
+            <p>The public header now shows the signed-in admin's first name and surname instead of auth buttons.</p>
+        </article>
+
+        <article class="dashboard-card">
+            <span class="dashboard-label">Accounts</span>
+            <strong>Duplicate protection</strong>
+            <p>Registration checks for existing email addresses and ID numbers before a new profile is created.</p>
+        </article>
+    </div>
+</section>

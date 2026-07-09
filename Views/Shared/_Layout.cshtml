@@ -1,0 +1,91 @@
+@using BetManagementSystem.Constants
+@using BetManagementSystem.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = SignInManager.IsSignedIn(User) ? await UserManager.GetUserAsync(User) : null;
+    var displayName = currentUser is null ? "" : $"{currentUser.FirstName} {currentUser.Surname}".Trim();
+    var dashboardController = User.IsInRole(RoleNames.Admin) ? "Users" : "BettingAccounts";
+    var dashboardAction = "Index";
+    var logoutReturnUrl = Url.Action("Index", "Home", new { area = "" }) ?? "/";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BetBlaze</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/css/site.css?v=betblaze-ui" />
+    <link rel="stylesheet" href="~/BetManagementSystem.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="site-header">
+        <nav class="site-nav" aria-label="Primary navigation">
+            <a class="brand-lockup" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="~/images/BetBlazeIcon.png" alt="BetBlaze logo" asp-append-version="true" />
+                <span>BetBlaze</span>
+            </a>
+
+            <button class="mobile-menu" type="button" data-bs-toggle="collapse" data-bs-target="#primaryNav"
+                    aria-controls="primaryNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="collapse navbar-collapse nav-collapse" id="primaryNav">
+                <ul class="nav-links">
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index">Sports</a></li>
+                    <li><a href="/#live-markets">In-Play</a></li>
+                    @if (SignInManager.IsSignedIn(User) && !User.IsInRole(RoleNames.Admin))
+                    {
+                        <li><a asp-area="" asp-controller="BettingAccounts" asp-action="Index">Betting Accounts</a></li>
+                    }
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <li><a asp-area="" asp-controller="Users" asp-action="Index">Accounts</a></li>
+                    }
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">About</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Contact">Contact</a></li>
+                </ul>
+                <div class="nav-actions">
+                    <button class="search-button" type="button" aria-label="Search">
+                        <span></span>
+                    </button>
+                    @if (SignInManager.IsSignedIn(User) && currentUser is not null)
+                    {
+                        <a class="account-link" asp-area="" asp-controller="@dashboardController" asp-action="@dashboardAction">@displayName</a>
+                        <form class="logout-form" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@logoutReturnUrl" method="post">
+                            <button type="submit" class="logout-link">Log out</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="login-link" href="/Identity/Account/Login">Sign in</a>
+                        <a class="signup-link" href="/Identity/Account/Register">Sign up</a>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="site-main @(ViewData["PageClass"] ?? "content-page")">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div>
+            <strong>BetBlaze</strong>
+            <span>Responsible play, clear markets, brighter odds.</span>
+        </div>
+        <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

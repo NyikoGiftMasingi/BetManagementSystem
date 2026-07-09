@@ -1,0 +1,53 @@
+@model BetManagementSystem.ViewModels.Accounts.AccountIndexViewModel
+@{
+    ViewData["Title"] = "Betting Accounts";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">Betting accounts</span>
+            <h1>@Model.Heading</h1>
+            <p>Each account has its own generated account number and transaction history for capturing bets.</p>
+        </div>
+        @if (Model.CanCreateAccounts)
+        {
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="primary-cta">Create account</button>
+            </form>
+        }
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="form-success">@statusMessage</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="form-error">@errorMessage</div>
+    }
+
+    <div class="stack-list">
+        @if (Model.Accounts.Count == 0)
+        {
+            <div class="management-card">
+                <p>No betting accounts have been created yet.</p>
+            </div>
+        }
+        else
+        {
+            @foreach (var account in Model.Accounts)
+            {
+                <a class="list-card" asp-action="Details" asp-route-id="@account.Id">
+                    <strong>@account.AccountNumber</strong>
+                    <span>@account.OwnerName</span>
+                    <span>Balance: @account.OutstandingBalance.ToString("C")</span>
+                    <small>@account.TransactionCount bets captured</small>
+                    <small>@(account.IsClosed ? "Closed" : "Open")</small>
+                </a>
+            }
+        }
+    </div>
+</section>

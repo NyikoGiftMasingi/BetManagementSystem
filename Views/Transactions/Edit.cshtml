@@ -1,0 +1,51 @@
+@model BetManagementSystem.ViewModels.Transactions.TransactionEditViewModel
+@{
+    ViewData["Title"] = "Edit Transaction";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">Edit transaction</span>
+            <h1>@ViewData["AccountNumber"]</h1>
+            <p>@ViewData["OwnerName"]</p>
+        </div>
+        <a class="ghost-cta" asp-controller="BettingAccounts" asp-action="Details" asp-route-id="@Model.AccountId">Back to account</a>
+    </div>
+
+    <form method="post" class="management-form">
+        <input asp-for="Id" type="hidden" />
+        <input asp-for="AccountId" type="hidden" />
+        <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+        <div class="form-grid">
+            <label>
+                <span>@Html.DisplayNameFor(m => m.TransactionDate)</span>
+                <input asp-for="TransactionDate" type="date" />
+                <span asp-validation-for="TransactionDate" class="field-error"></span>
+            </label>
+            <label>
+                <span>@Html.DisplayNameFor(m => m.Amount)</span>
+                <input asp-for="Amount" type="number" step="0.01" min="0.01" />
+                <span asp-validation-for="Amount" class="field-error"></span>
+            </label>
+        </div>
+
+        <label>
+            <span>@Html.DisplayNameFor(m => m.TransactionType)</span>
+            <select asp-for="TransactionType" asp-items="Html.GetEnumSelectList<BetManagementSystem.ViewModels.Transactions.TransactionTypeViewModel>()"></select>
+            <span asp-validation-for="TransactionType" class="field-error"></span>
+        </label>
+
+        <label>
+            <span>@Html.DisplayNameFor(m => m.CaptureDate)</span>
+            <input asp-for="CaptureDate" readonly />
+        </label>
+
+        <button type="submit" class="primary-cta">Save transaction</button>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

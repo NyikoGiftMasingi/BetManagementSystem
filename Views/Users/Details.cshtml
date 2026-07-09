@@ -1,0 +1,216 @@
+@model BetManagementSystem.ViewModels.Users.UserDetailsPageViewModel
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">User details</span>
+            <h1>@Model.User.FirstName @Model.User.Surname</h1>
+            <p>Edit the profile, create new betting accounts, and review all transactions linked to this member.</p>
+        </div>
+        <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+            @if (Model.IsAdmin)
+            {
+                <!-- Admin accounts cannot be deleted -->
+            }
+            else if (Model.CanDelete)
+            {
+                <form asp-action="Delete" asp-route-id="@Model.User.Id" method="post"
+                      onsubmit="return confirm('Permanently delete this user and all their closed account records? This cannot be undone.')">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="danger-cta">Delete user</button>
+                </form>
+            }
+            else
+            {
+                <span class="muted-pill" title="Close all open accounts before deleting this user.">Cannot delete — open accounts exist</span>
+            }
+            <a class="ghost-cta" asp-action="Index">Back to users</a>
+        </div>
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="form-success">@statusMessage</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="form-error">@errorMessage</div>
+    }
+
+    <div class="detail-grid">
+        <form method="post" class="management-form">
+            <input asp-for="User.Id" type="hidden" />
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="form-grid">
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.User.FirstName)</span>
+                    <input asp-for="User.FirstName" />
+                    <span asp-validation-for="User.FirstName" class="field-error"></span>
+                </label>
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.User.Surname)</span>
+                    <input asp-for="User.Surname" />
+                    <span asp-validation-for="User.Surname" class="field-error"></span>
+                </label>
+            </div>
+
+            <div class="form-grid">
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.User.IdNumber)</span>
+                    <input asp-for="User.IdNumber" />
+                    <span asp-validation-for="User.IdNumber" class="field-error"></span>
+                </label>
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.User.Email)</span>
+                    <input asp-for="User.Email" />
+                    <span asp-validation-for="User.Email" class="field-error"></span>
+                </label>
+            </div>
+
+            @if (Model.CanEdit)
+            {
+                <button type="submit" class="primary-cta">Save user</button>
+            }
+            else
+            {
+                <button type="button" class="primary-cta" disabled style="opacity:0.5;cursor:not-allowed;" title="You cannot edit other admin accounts.">Save user</button>
+            }
+        </form>
+
+        <div class="management-card">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Accounts</span>
+                    <h2>Linked betting accounts</h2>
+                </div>
+                <form asp-controller="BettingAccounts" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <input name="UserId" value="@Model.User.Id" type="hidden" />
+                    <button type="submit" class="primary-cta">Add account</button>
+                </form>
+            </div>
+
+            <div class="stack-list">
+                @if (Model.Accounts.Count == 0)
+                {
+                    <p>No betting accounts have been created for this user yet.</p>
+                }
+                else
+                {
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <a class="list-card" asp-controller="BettingAccounts" asp-action="Details" asp-route-id="@account.Id">
+                            <strong>@account.AccountNumber</strong>
+                            <span>Balance: @account.OutstandingBalance.ToString("C")</span>
+                            <span>Transactions: @account.TransactionCount</span>
+                            <small>@(account.IsClosed ? "Closed" : "Open")</small>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="management-card">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Transactions</span>
+                <h2>All Transactions made by this user</h2>
+            </div>
+        </div>
+
+        <div class="management-table-wrap">
+            <table class="management-table">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Transaction Date</th>
+                        <th>Capture Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Transactions.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6">No transactions have been captured yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var transaction in Model.Transactions)
+                        {
+                            <tr>
+                                <td>@transaction.AccountNumber</td>
+                                <td>@transaction.TransactionDate.ToString("yyyy-MM-dd")</td>
+                                <td>@transaction.CaptureDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@transaction.TransactionType</td>
+                                <td>@transaction.Amount.ToString("C")</td>
+                                <td>
+                                    <a class="ghost-cta" asp-controller="Transactions" asp-action="Edit" asp-route-id="@transaction.Id">Edit</a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="management-card">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Bets Placed</span>
+                <h2>All bets placed by this Punter</h2>
+            </div>
+        </div>
+
+        <div class="management-table-wrap">
+            <table class="management-table">
+                <thead>
+                    <tr>
+                        <th>Date Placed</th>
+                        <th>Account</th>
+                        <th>Stake</th>
+                        <th>Total Odds</th>
+                        <th>Potential Payout</th>
+                        <th>Selections</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Bets.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6">No bets have been placed by this member yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var bet in Model.Bets)
+                        {
+                            <tr>
+                                <td>@bet.PlacedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@bet.AccountNumber</td>
+                                <td>@bet.Stake.ToString("C")</td>
+                                <td>@bet.TotalOdds.ToString("F2")</td>
+                                <td>@bet.PotentialPayout.ToString("C")</td>
+                                <td>@bet.Summary</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

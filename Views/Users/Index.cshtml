@@ -1,0 +1,128 @@
+@model BetManagementSystem.ViewModels.Users.UserListViewModel
+@{
+    ViewData["Title"] = "Accounts";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">Admin</span>
+            <h1>Accounts</h1>
+            <p>Search by ID number, surname, or betting account number, then drill into user profiles and linked accounts.</p>
+        </div>
+        <a class="primary-cta" asp-action="Create">Create user</a>
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="form-success">@statusMessage</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="form-error">@errorMessage</div>
+    }
+
+    <form method="get" class="management-search">
+        <input type="search" name="searchTerm" value="@Model.SearchTerm" placeholder="Search by ID number, surname, or account number" />
+        <button type="submit" class="primary-cta">Search</button>
+    </form>
+
+    <h2 style="margin-top: 1rem; margin-bottom: 0.5rem;">Admins</h2>
+    <div class="management-table-wrap" style="margin-bottom: 2rem;">
+        <table class="management-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>ID Number</th>
+                    <th>Email</th>
+                    <th>Accounts</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Users.Any(u => u.IsAdmin))
+                {
+                    <tr>
+                        <td colspan="5">No admins matched the current search.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var user in Model.Users.Where(u => u.IsAdmin))
+                    {
+                        <tr>
+                            <td>
+                                <strong>@user.FirstName @user.Surname</strong>
+                            </td>
+                            <td>@user.IdNumber</td>
+                            <td>@user.Email</td>
+                            <td>@user.AccountCount</td>
+                            <td class="table-actions">
+                                <a class="ghost-cta" asp-action="Details" asp-route-id="@user.Id">Details</a>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <h2 style="margin-bottom: 0.5rem;">Punters / Users</h2>
+    <div class="management-table-wrap">
+        <table class="management-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>ID Number</th>
+                    <th>Email</th>
+                    <th>Accounts</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Users.Any(u => !u.IsAdmin))
+                {
+                    <tr>
+                        <td colspan="5">No punters matched the current search.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var user in Model.Users.Where(u => !u.IsAdmin))
+                    {
+                        <tr>
+                            <td>
+                                <strong>@user.FirstName @user.Surname</strong>
+                            </td>
+                            <td>@user.IdNumber</td>
+                            <td>@user.Email</td>
+                            <td>@user.AccountCount</td>
+                            <td class="table-actions">
+                                <a class="ghost-cta" asp-action="Details" asp-route-id="@user.Id">Details</a>
+                                <form asp-action="Delete" asp-route-id="@user.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="table-delete" onclick="return confirm('Delete this user and all linked accounts and transactions?');">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-bar">
+        <span>Showing page @Model.CurrentPage of @Model.TotalPages (@Model.TotalRecords total users)</span>
+        <div class="pagination-actions">
+            @if (Model.HasPreviousPage)
+            {
+                <a class="ghost-cta" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-page="@(Model.CurrentPage - 1)">Previous</a>
+            }
+            @if (Model.HasNextPage)
+            {
+                <a class="ghost-cta" asp-action="Index" asp-route-searchTerm="@Model.SearchTerm" asp-route-page="@(Model.CurrentPage + 1)">Next</a>
+            }
+        </div>
+    </div>
+</section>

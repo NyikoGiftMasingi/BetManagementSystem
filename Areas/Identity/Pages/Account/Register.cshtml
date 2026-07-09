@@ -1,0 +1,99 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create account";
+}
+
+<section class="auth-shell">
+    <div class="auth-card auth-card-wide">
+        <div class="auth-copy">
+            <span class="section-kicker">Sign up</span>
+            <h1>Open your BetBlaze account.</h1>
+            <p>Create an admin or user profile, secure your details, and jump straight into the right dashboard after sign-up.</p>
+        </div>
+
+        <form id="registerForm" class="auth-form" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+            <div class="auth-heading">
+                <h2>Create a new account</h2>
+                <p>Every profile needs a unique email address and ID number.</p>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <div class="form-grid">
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.FirstName)</span>
+                    <input asp-for="Input.FirstName" autocomplete="given-name" aria-required="true" placeholder="John" />
+                    <span asp-validation-for="Input.FirstName" class="field-error"></span>
+                </label>
+
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.Surname)</span>
+                    <input asp-for="Input.Surname" autocomplete="family-name" aria-required="true" placeholder="Smith" />
+                    <span asp-validation-for="Input.Surname" class="field-error"></span>
+                </label>
+            </div>
+
+            <div class="form-grid">
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.Email)</span>
+                    <input asp-for="Input.Email" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                    <span asp-validation-for="Input.Email" class="field-error"></span>
+                </label>
+
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.IdNumber)</span>
+                    <input asp-for="Input.IdNumber" autocomplete="off" aria-required="true" placeholder="ID Number" />
+                    <span asp-validation-for="Input.IdNumber" class="field-error"></span>
+                </label>
+            </div>
+
+            <div class="form-grid">
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.Password)</span>
+                    <input asp-for="Input.Password" autocomplete="new-password" aria-required="true" placeholder="Create a password" />
+                    <span asp-validation-for="Input.Password" class="field-error"></span>
+                </label>
+
+                <label class="auth-field">
+                    <span>@Html.DisplayNameFor(m => m.Input.ConfirmPassword)</span>
+                    <input asp-for="Input.ConfirmPassword" autocomplete="new-password" aria-required="true" placeholder="Confirm password" />
+                    <span asp-validation-for="Input.ConfirmPassword" class="field-error"></span>
+                </label>
+            </div>
+
+            <fieldset class="role-picker">
+                <legend>Choose your account type</legend>
+                <div class="role-options">
+                    <label class="role-option">
+                        <input asp-for="Input.AccountType" type="radio" value="User" />
+                        <span>
+                            <strong>User</strong>
+                            <small>View sports, manage your slip, and access your personal dashboard.</small>
+                        </span>
+                    </label>
+
+                    <label class="role-option">
+                        <input asp-for="Input.AccountType" type="radio" value="Admin" />
+                        <span>
+                            <strong>Admin</strong>
+                            <small>Access the admin dashboard and the protected Users section.</small>
+                        </span>
+                    </label>
+                </div>
+                <span asp-validation-for="Input.AccountType" class="field-error"></span>
+            </fieldset>
+
+            <button id="registerSubmit" type="submit" class="primary-cta">Create account</button>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Sign in</a>
+            </p>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

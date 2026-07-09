@@ -1,0 +1,54 @@
+@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Sign in";
+}
+
+<section class="auth-shell">
+    <div class="auth-card">
+        <div class="auth-copy">
+            <span class="section-kicker">Welcome back</span>
+            <h1>Sign in to BetBlaze.</h1>
+            <p>Use your BetBlaze account to continue to your admin or user dashboard.</p>
+        </div>
+
+        <form id="account" class="auth-form" method="post">
+            <div class="auth-heading">
+                <h2>Use your local account</h2>
+                <p>Sign in with the email address and password you used when registering.</p>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" class="form-error" role="alert"></div>
+
+            <label class="auth-field">
+                <span>@Html.DisplayNameFor(m => m.Input.Email)</span>
+                <input asp-for="Input.Email" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <span asp-validation-for="Input.Email" class="field-error"></span>
+            </label>
+
+            <label class="auth-field">
+                <span>@Html.DisplayNameFor(m => m.Input.Password)</span>
+                <input asp-for="Input.Password" autocomplete="current-password" aria-required="true" placeholder="Enter your password" />
+                <span asp-validation-for="Input.Password" class="field-error"></span>
+            </label>
+
+            <label class="auth-checkbox">
+                <input asp-for="Input.RememberMe" />
+                <span>@Html.DisplayNameFor(m => m.Input.RememberMe)</span>
+            </label>
+
+            <button id="login-submit" type="submit" class="primary-cta">Sign in</button>
+
+            <div class="auth-links">
+                <a id="forgot-password" asp-page="./ForgotPassword">Forgot your password?</a>
+                <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Create a new account</a>
+                <a id="resend-confirmation" asp-page="./ResendEmailConfirmation">Resend email confirmation</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

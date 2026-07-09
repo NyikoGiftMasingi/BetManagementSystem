@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "My Dashboard";
+}
+
+<section class="dashboard-shell user-shell">
+    <div class="dashboard-hero">
+        <span class="section-kicker">My dashboard</span>
+        <h1>Your BetBlaze account is ready to play.</h1>
+        <p>Regular members land here after sign-in, with a simpler space focused on betting activity instead of admin controls.</p>
+    </div>
+
+    <div class="dashboard-grid">
+        <article class="dashboard-card">
+            <span class="dashboard-label">Profile</span>
+            <strong>Signed in successfully</strong>
+            <p>Your first name and surname now appear in the header in place of the sign-in and sign-up buttons.</p>
+        </article>
+
+        <article class="dashboard-card">
+            <span class="dashboard-label">Access</span>
+            <strong>User-safe navigation</strong>
+            <p>The `Users` section is hidden for regular members, and server-side authorization blocks direct access too.</p>
+        </article>
+
+        <article class="dashboard-card">
+            <span class="dashboard-label">Next move</span>
+            <strong>Explore live odds</strong>
+            <p>Head back to the homepage to keep browsing sports, in-play markets, and your bet slip.</p>
+            <a class="dashboard-link" asp-controller="Home" asp-action="Index">Open homepage</a>
+        </article>
+    </div>
+</section>

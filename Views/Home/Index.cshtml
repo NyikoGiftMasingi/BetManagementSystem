@@ -1,0 +1,355 @@
+@using System.Text.Json
+@using System.Globalization
+@model BetManagementSystem.ViewModels.Home.BetBlazeHomeViewModel
+@{
+    ViewData["Title"] = "Home";
+    ViewData["PageClass"] = "home-page";
+}
+
+<section class="betblaze-home" aria-labelledby="home-title" data-bet-app>
+    <aside class="sports-rail" aria-label="Sports navigation">
+        <div class="quick-bet-card">
+            <span class="eyebrow">Quick Bet</span>
+            <strong>Fast picks, clear odds.</strong>
+            <button class="rail-action" type="button" data-jump-slip>Start slip</button>
+        </div>
+
+        <div class="rail-section" data-sports-menu>
+            <div class="rail-search">
+                <label for="sportsSearch">Search sports</label>
+                <div class="rail-search-field">
+                    <input id="sportsSearch" type="search" placeholder="Search sports" autocomplete="off" />
+                    <span aria-hidden="true"></span>
+                </div>
+            </div>
+            <div class="rail-heading">
+                <span>Top Sports</span>
+                <span>Markets</span>
+            </div>
+            <div class="rail-list" id="sportsList">
+                @foreach (var sport in Model.Sports)
+                {
+                    <button class="sport-link" type="button" data-sport-filter="@sport.Name" data-sport="@sport.Name @sport.Code">
+                        <span class="sport-code" aria-hidden="true">@sport.Code</span>
+                        <span>@sport.Name</span>
+                        <strong>@sport.Count</strong>
+                    </button>
+                }
+                <p class="rail-empty" hidden>No sports match your search.</p>
+            </div>
+        </div>
+
+        <div class="rail-promo">
+            <span>Weekend boost</span>
+            <strong>Up to 35% extra value on selected football multiples.</strong>
+        </div>
+    </aside>
+
+    <div class="home-stage">
+        <section class="market-status" aria-label="BetBlaze market status">
+            <div>
+                <span class="status-kicker">Upcoming</span>
+                <strong>@Model.Markets.Count(m => m.Category == "Upcoming") events</strong>
+                <small>Across soccer, rugby, and cricket</small>
+            </div>
+            <div>
+                <span class="status-kicker">Top boost</span>
+                <strong>@Model.CurrentBets.Count current</strong>
+                <small>Bets stay current for five minutes after placement</small>
+            </div>
+            <div>
+                <span class="status-kicker">Fast slip</span>
+                <strong>@Model.Accounts.Count account@(Model.Accounts.Count == 1 ? "" : "s")</strong>
+                <small>Select odds, choose an account, and place your wager</small>
+            </div>
+        </section>
+
+        <section class="hero-panel" aria-labelledby="home-title">
+            <div class="hero-copy">
+                <span class="eyebrow">BetBlaze Sports Betting</span>
+                <h1 id="home-title">Live odds, bright picks, instant bet slips.</h1>
+                <p>
+                    BetBlaze is a modern sports betting website for exploring live fixtures,
+                    comparing odds, building bet slips, and following top games from one clear dashboard.
+                </p>
+                <p class="hero-summary">
+                    Build multiples from soccer, rugby, and cricket markets, stake them with a betting account,
+                    and track current and previous bets from the same slip.
+                </p>
+                <div class="hero-actions">
+                    <a class="primary-cta" href="#live-markets">Explore live odds</a>
+                    <a class="ghost-cta" asp-area="" asp-controller="Home" asp-action="About">How BetBlaze works</a>
+                </div>
+                <dl class="hero-stats" aria-label="BetBlaze highlights">
+                    <div>
+                        <dt>24/7</dt>
+                        <dd>Live betting</dd>
+                    </div>
+                    <div>
+                        <dt>3 sports</dt>
+                        <dd>Soccer, rugby, cricket</dd>
+                    </div>
+                    <div>
+                        <dt>5 min</dt>
+                        <dd>Current bet window</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="hero-visual" aria-label="Happy Bird infinite demo">
+                <div class="happy-bird-game" aria-hidden="true">
+                    <div class="happy-game-hud">
+                        <span>Happy Bird</span>
+                        <strong><span class="happy-bird-score">000</span>m</strong>
+                    </div>
+                    <div class="cloud cloud-one"></div>
+                    <div class="cloud cloud-two"></div>
+                    <div class="happy-bird">
+                        <span class="bird-wing"></span>
+                        <span class="bird-eye"></span>
+                        <span class="bird-beak"></span>
+                    </div>
+                    <div class="pipe-pair pair-one">
+                        <span class="pipe top-pipe"></span>
+                        <span class="pipe bottom-pipe"></span>
+                    </div>
+                    <div class="pipe-pair pair-two">
+                        <span class="pipe top-pipe"></span>
+                        <span class="pipe bottom-pipe"></span>
+                    </div>
+                    <div class="pipe-pair pair-three">
+                        <span class="pipe top-pipe"></span>
+                        <span class="pipe bottom-pipe"></span>
+                    </div>
+                    <div class="happy-ground"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="featured-strip" aria-labelledby="featured-title">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Featured Events</span>
+                    <h2 id="featured-title">Top fixtures today</h2>
+                </div>
+                <a href="#live-markets">View all</a>
+            </div>
+
+            <div class="match-card-grid">
+                @foreach (var match in Model.FeaturedMatches)
+                {
+                    <article class="match-card" data-market-item data-category="@match.Category" data-sport="@match.Sport">
+                        <div class="match-meta">
+                            <span>@match.League</span>
+                            <time>@match.TimeLabel</time>
+                        </div>
+                        <div class="teams">
+                            <strong>@match.Home</strong>
+                            <span>vs</span>
+                            <strong>@match.Away</strong>
+                        </div>
+                        <div class="odds-row" aria-label="Match odds">
+                            @foreach (var odd in match.Odds)
+                            {
+                                <button type="button"
+                                        data-bet-option
+                                        data-market-id="@match.MarketId"
+                                        data-category="@match.Category"
+                                        data-sport="@match.Sport"
+                                        data-fixture="@($"{match.Home} vs {match.Away}")"
+                                        data-pick="@odd.Label"
+                                        data-odds="@odd.Price.ToString(CultureInfo.InvariantCulture)">
+                                    <span>@odd.Label</span>@odd.Price
+                                </button>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="live-board" id="live-markets" aria-labelledby="live-title">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Upcoming</span>
+                    <h2 id="live-title">Next fixtures to play</h2>
+                </div>
+                <div class="market-tabs" aria-label="Market filters">
+                    <button class="active" type="button" data-market-tab="Upcoming">Upcoming</button>
+                    <button type="button" data-market-tab="Highlights">Highlights</button>
+                </div>
+            </div>
+
+            <div class="market-table" role="table" aria-label="Betting markets">
+                <div class="market-row market-header" role="row">
+                    <span role="columnheader">Event</span>
+                    <span role="columnheader">Score</span>
+                    <span role="columnheader">1</span>
+                    <span role="columnheader">X</span>
+                    <span role="columnheader">2</span>
+                    <span role="columnheader">More</span>
+                </div>
+
+                @foreach (var market in Model.Markets)
+                {
+                    <article class="market-row" role="row" data-market-item data-category="@market.Category" data-sport="@market.Sport">
+                        <div class="event-cell" role="cell">
+                            <span>@market.Sport</span>
+                            <strong>@market.Home vs @market.Away</strong>
+                            <small>@market.TimeLabel • @market.League</small>
+                        </div>
+                        <strong role="cell">@market.ScoreLabel</strong>
+                        @foreach (var odd in market.Odds)
+                        {
+                            <button type="button"
+                                    role="cell"
+                                    data-bet-option
+                                    data-market-id="@market.MarketId"
+                                    data-category="@market.Category"
+                                    data-sport="@market.Sport"
+                                    data-fixture="@($"{market.Home} vs {market.Away}")"
+                                    data-pick="@odd.Label"
+                                    data-odds="@odd.Price.ToString(CultureInfo.InvariantCulture)">
+                                @odd.Price
+                            </button>
+                        }
+                        <a href="#" role="cell">@market.TrendLabel</a>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <section class="instant-games" aria-labelledby="games-title">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Instant Games</span>
+                    <h2 id="games-title">Fast play favourites</h2>
+                </div>
+                <a href="#">See more</a>
+            </div>
+            <div class="game-grid">
+                @foreach (var game in Model.Games)
+                {
+                    <article class="game-tile @game.Tone">
+                        <span>@game.Tag</span>
+                        <strong>@game.Name</strong>
+                        <small>Play now</small>
+                    </article>
+                }
+            </div>
+        </section>
+    </div>
+
+    <aside class="betslip-panel" aria-label="Bet slip" id="bet-slip-panel">
+        @Html.AntiForgeryToken()
+        <div class="betslip-tabs">
+            <button class="active" type="button" data-slip-tab="slip">Bet Slip</button>
+            <button type="button" data-slip-tab="bets">My Bets</button>
+        </div>
+
+        <div class="betslip-view is-active" data-slip-view="slip">
+            <div class="slip-selection">
+                <span>Multiple</span>
+                <strong data-slip-count>0 selections</strong>
+                <small data-slip-summary>Select odds from soccer, rugby, or cricket to build your slip.</small>
+            </div>
+
+            <div class="slip-picks" data-slip-picks>
+                <p class="slip-empty">No selections yet.</p>
+            </div>
+
+            <div class="slip-controls">
+                <label>
+                    <span>Betting account</span>
+                    <select data-slip-account @(Model.CanPlaceBets ? "" : "disabled")>
+                        <option value="">Select account</option>
+                        @foreach (var account in Model.Accounts)
+                        {
+                            if (account.IsClosed)
+                            {
+                                <option value="@account.Id" data-balance="@account.OutstandingBalance" disabled>
+                                    @account.AccountNumber (@account.OutstandingBalance.ToString("C"))
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@account.Id" data-balance="@account.OutstandingBalance">
+                                    @account.AccountNumber (@account.OutstandingBalance.ToString("C"))
+                                </option>
+                            }
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span>Stake</span>
+                    <input type="number" min="0" step="0.01" placeholder="0.00" data-slip-stake @(Model.CanPlaceBets ? "" : "disabled") />
+                </label>
+            </div>
+
+            <div class="slip-account-meta">
+                <span>Available balance</span>
+                <strong data-slip-balance>@(Model.Accounts.FirstOrDefault()?.OutstandingBalance.ToString("C") ?? "R0.00")</strong>
+            </div>
+
+            <div class="slip-math">
+                <div>
+                    <span>Stake</span>
+                    <strong data-slip-stake-display>R0.00</strong>
+                </div>
+                <div>
+                    <span>Total odds</span>
+                    <strong data-slip-odds>0.00</strong>
+                </div>
+                <div>
+                    <span>Potential payout</span>
+                    <strong data-slip-payout>R0.00</strong>
+                </div>
+            </div>
+            <button class="place-bet" type="button" data-place-bet @(Model.CanPlaceBets ? "" : "disabled")>Place bet</button>
+            <p class="slip-note">
+                @if (!Model.IsAuthenticated)
+                {
+                    <span>Sign in to place bets and track them in My Bets.</span>
+                }
+                else if (Model.Accounts.Count == 0)
+                {
+                    <span>Create and fund a betting account before you place a bet.</span>
+                }
+                else
+                {
+                    <span>Place bets using one of your funded betting accounts.</span>
+                }
+            </p>
+        </div>
+
+        <div class="betslip-view" data-slip-view="bets">
+            <div class="my-bets-group">
+                <div class="my-bets-heading">
+                    <strong>Current Bets</strong>
+                    <small>Moves to previous after 5 minutes</small>
+                </div>
+                <div data-current-bets-list></div>
+            </div>
+            <div class="my-bets-group">
+                <div class="my-bets-heading">
+                    <strong>Previous Bets</strong>
+                    <small>Recent settled history</small>
+                </div>
+                <div data-previous-bets-list></div>
+            </div>
+        </div>
+    </aside>
+</section>
+
+<div class="bet-toast" data-bet-toast hidden>Bet Placed Successfully</div>
+
+<script id="betblaze-home-data" type="application/json">
+@Html.Raw(JsonSerializer.Serialize(new
+{
+    isAuthenticated = Model.IsAuthenticated,
+    accounts = Model.Accounts,
+    currentBets = Model.CurrentBets,
+    previousBets = Model.PreviousBets,
+    placeBetUrl = Url.Action("Place", "Bets")
+}, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase }))
+</script>

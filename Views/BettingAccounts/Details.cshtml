@@ -1,0 +1,224 @@
+@model BetManagementSystem.ViewModels.Accounts.AccountDetailsPageViewModel
+@{
+    ViewData["Title"] = "Account Details";
+}
+
+<section class="management-shell">
+    <div class="page-banner">
+        <div>
+            <span class="section-kicker">Account details</span>
+            <h1>@Model.Account.AccountNumber</h1>
+            <p>@Model.UserFullName | ID @Model.UserIdNumber</p>
+        </div>
+        <a class="ghost-cta" asp-action="Index">Back to accounts</a>
+    </div>
+
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="form-success">@statusMessage</div>
+    }
+
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="form-error">@errorMessage</div>
+    }
+
+    <div class="detail-grid">
+        <form method="post" class="management-form">
+            <input asp-for="Account.Id" type="hidden" />
+            <input asp-for="Account.UserId" type="hidden" />
+            <div class="form-grid">
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.Account.AccountNumber)</span>
+                    <input asp-for="Account.AccountNumber" readonly />
+                </label>
+                <label>
+                    <span>@Html.DisplayNameFor(m => m.Account.OutstandingBalance)</span>
+                    @* Outstanding balance is always read-only — it is calculated from transactions and may never be edited directly. *@
+                    <input asp-for="Account.OutstandingBalance" readonly />
+                    <small style="color:var(--text-muted,#888);margin-top:0.25rem;display:block;">
+                        Calculated automatically from transactions. Cannot be edited directly.
+                    </small>
+                </label>
+            </div>
+
+            @if (Model.CanEditTransactions)
+            {
+                @* Account is open — allow closing only when balance is zero *@
+                @if (Model.Account.OutstandingBalance != 0)
+                {
+                    <p class="form-error" style="margin-bottom:0.75rem;">
+                        Outstanding balance is @Model.Account.OutstandingBalance.ToString("C").
+                        The balance must reach zero before this account can be closed.
+                    </p>
+
+                    <label class="auth-checkbox checkbox-card" style="opacity:0.5;cursor:not-allowed;">
+                        <input type="checkbox" name="Account.IsClosed" disabled />
+                        <span>Close this account (clear balance first)</span>
+                    </label>
+                    @* Hidden input ensures IsClosed=false is submitted when the checkbox is disabled *@
+                    <input type="hidden" name="Account.IsClosed" value="false" />
+
+                    <button type="button" class="primary-cta" disabled
+                            style="opacity:0.5;cursor:not-allowed;" title="Clear the balance before closing this account.">
+                        Save account
+                    </button>
+                }
+                else
+                {
+                    <label class="auth-checkbox checkbox-card">
+                        <input asp-for="Account.IsClosed" />
+                        <span>Close this account</span>
+                    </label>
+
+                    <button type="submit" class="primary-cta">Save account</button>
+                }
+            }
+            else
+            {
+                @* Account is closed — provide a reopen option *@
+                <p style="color:var(--text-muted,#888);margin-bottom:0.5rem;">This account is closed.</p>
+                @* Hidden input sends IsClosed=false so the POST reopens the account *@
+                <input type="hidden" name="Account.IsClosed" value="false" />
+                <button type="submit" class="primary-cta">Reopen account</button>
+            }
+        </form>
+
+        <div class="management-card">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Deposit</span>
+                    <h2>Add funds after account creation</h2>
+                </div>
+            </div>
+
+            @if (Model.CanEditTransactions)
+            {
+                <form asp-controller="Transactions" asp-action="Deposit" method="post" class="management-form">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="NewTransaction.AccountId" type="hidden" />
+                    @* Plain hidden input — asp-for would override value="2" with the model default (Debit=1) *@
+                    <input type="hidden" name="NewTransaction.TransactionType" value="2" />
+
+                    <div class="form-grid">
+                        <label>
+                            <span>@Html.DisplayNameFor(m => m.NewTransaction.TransactionDate)</span>
+                            <input asp-for="NewTransaction.TransactionDate" type="date" />
+                        </label>
+                        <label>
+                            <span>Deposit Amount</span>
+                            <input asp-for="NewTransaction.Amount" type="number" step="0.01" min="0.01" placeholder="100.00" />
+                        </label>
+                    </div>
+
+                    <button type="submit" class="primary-cta">Deposit funds</button>
+                </form>
+            }
+            else
+            {
+                <p>This account is closed, so deposits are unavailable until it is reopened.</p>
+            }
+        </div>
+    </div>
+
+    <div class="management-card">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Bets Placed</span>
+                <h2>Betting history for this account</h2>
+            </div>
+        </div>
+
+        <div class="management-table-wrap">
+            <table class="management-table">
+                <thead>
+                    <tr>
+                        <th>Date Placed</th>
+                        <th>Stake</th>
+                        <th>Total Odds</th>
+                        <th>Potential Payout</th>
+                        <th>Selections</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Bets.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5">No bets have been placed from this account yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var bet in Model.Bets)
+                        {
+                            <tr>
+                                <td>@bet.PlacedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@bet.Stake.ToString("C")</td>
+                                <td>@bet.TotalOdds.ToString("F2")</td>
+                                <td>@bet.PotentialPayout.ToString("C")</td>
+                                <td>@bet.Summary</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="management-card">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Transactions</span>
+                <h2>Deposit history for this account</h2>
+            </div>
+            @if (Model.CanEditTransactions)
+            {
+                <a class="primary-cta" asp-controller="Transactions" asp-action="Create" asp-route-accountId="@Model.Account.Id">Add transaction</a>
+            }
+            else
+            {
+                <span class="muted-pill">Closed account</span>
+            }
+        </div>
+
+        <div class="management-table-wrap">
+            <table class="management-table">
+                <thead>
+                    <tr>
+                        <th>Transaction Date</th>
+                        <th>Capture Date</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Transactions.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5">No deposits have been made for this account yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var transaction in Model.Transactions)
+                        {
+                            <tr>
+                                <td>@transaction.TransactionDate.ToString("yyyy-MM-dd")</td>
+                                <td>@transaction.CaptureDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@transaction.TransactionType</td>
+                                <td>@transaction.Amount.ToString("C")</td>
+                                <td>
+                                    @if (User.IsInRole("Admin") && Model.CanEditTransactions)
+                                    {
+                                        <a class="ghost-cta" asp-controller="Transactions" asp-action="Edit" asp-route-id="@transaction.Id">Edit</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>

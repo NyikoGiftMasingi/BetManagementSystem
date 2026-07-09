@@ -1,0 +1,95 @@
+@{
+    ViewData["Title"] = "About";
+    ViewData["PageClass"] = "about-page";
+
+    var principles = new[]
+    {
+        new { Title = "Clear odds", Text = "Markets are arranged for fast scanning, so users can compare prices and understand the slip before placing a bet." },
+        new { Title = "Live momentum", Text = "Fixtures, scores, boosts, and in-play opportunities are presented in a way that keeps match context close to every decision." },
+        new { Title = "Responsible play", Text = "BetBlaze is designed around informed choices, transparent bet details, and a calmer path from selection to confirmation." }
+    };
+
+    var highlights = new[]
+    {
+        new { Value = "24/7", Label = "live market access" },
+        new { Value = "1 tap", Label = "slip building flow" },
+        new { Value = "3", Label = "core user paths" }
+    };
+}
+
+<section class="about-hero" aria-labelledby="about-title">
+    <div class="about-copy">
+        <span class="eyebrow">About BetBlaze</span>
+        <h1 id="about-title">A brighter way to manage bets, markets, and matchday decisions.</h1>
+        <p>
+            BetBlaze is a sports betting management experience built to make high-energy markets feel easier to read.
+            It brings live fixtures, featured odds, instant games, and bet slip details into one focused interface,
+            helping users move from discovery to decision with confidence.
+        </p>
+        <div class="about-actions">
+            <a class="primary-cta" asp-area="" asp-controller="Home" asp-action="Index">Explore BetBlaze</a>
+            <a class="ghost-cta" asp-area="" asp-controller="Home" asp-action="Contact">Contact support</a>
+        </div>
+    </div>
+
+    <aside class="about-snapshot" aria-label="BetBlaze platform snapshot">
+        <span>Platform focus</span>
+        <strong>Sports betting made readable.</strong>
+        <p>
+            The system is shaped around quick navigation, clear market information,
+            and a bet slip that keeps the important numbers visible.
+        </p>
+        <dl>
+            @foreach (var highlight in highlights)
+            {
+                <div>
+                    <dt>@highlight.Value</dt>
+                    <dd>@highlight.Label</dd>
+                </div>
+            }
+        </dl>
+    </aside>
+</section>
+
+<section class="about-section" aria-labelledby="mission-title">
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">Our Mission</span>
+            <h2 id="mission-title">Turn busy betting screens into clear betting choices.</h2>
+        </div>
+    </div>
+    <p>
+        Sports betting can become crowded quickly: fixtures, scores, odds, promotions, and bet slip totals all compete
+        for attention. BetBlaze keeps those pieces organized, giving users a clean path to browse sports, follow live
+        markets, review selections, and understand potential outcomes before they act.
+    </p>
+</section>
+
+<section class="about-principles" aria-label="BetBlaze principles">
+    @foreach (var principle in principles)
+    {
+        <article>
+            <span aria-hidden="true"></span>
+            <h2>@principle.Title</h2>
+            <p>@principle.Text</p>
+        </article>
+    }
+</section>
+
+<section class="about-section about-story" aria-labelledby="story-title">
+    <div>
+        <span class="eyebrow">What BetBlaze Offers</span>
+        <h2 id="story-title">Built for users who want speed without confusion.</h2>
+    </div>
+    <div class="story-grid">
+        <p>
+            BetBlaze combines sports navigation, featured events, live odds, instant games, and slip management in a
+            single product surface. The goal is not to overwhelm users with noise, but to help them spot relevant markets
+            and keep their next action obvious.
+        </p>
+        <p>
+            For administrators and operators, the structure supports a scalable bet management system where user journeys,
+            market visibility, and content areas can grow without losing the clarity of the core experience.
+        </p>
+    </div>
+</section>
